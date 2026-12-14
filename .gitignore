@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.kestrel-data/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

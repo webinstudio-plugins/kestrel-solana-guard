@@ -1,0 +1,101 @@
+{
+  "address": "YMmrBXFBwndQwcsjTk6bCxnLjAurfkNwkSWkmqPfVJa",
+  "metadata": {
+    "name": "kestrel_vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Kestrel Solana Guard — Deterministic Spend-Policy Firewall & Receipt Ledger Program on Solana (WebinStudio, MIT)"
+  },
+  "instructions": [
+    {
+      "name": "initialize_vault",
+      "accounts": [
+        { "name": "owner", "writable": true, "signer": true },
+        { "name": "agent_delegate", "writable": false, "signer": false },
+        { "name": "usdc_mint", "writable": false, "signer": false },
+        { "name": "vault", "writable": true, "signer": false },
+        { "name": "system_program", "writable": false, "signer": false }
+      ],
+      "args": [
+        { "name": "per_tx_cap", "type": "u64" },
+        { "name": "daily_cap", "type": "u64" },
+        { "name": "allowlist", "type": { "vec": "pubkey" } }
+      ]
+    },
+    {
+      "name": "update_policy",
+      "accounts": [
+        { "name": "owner", "writable": false, "signer": true },
+        { "name": "vault", "writable": true, "signer": false }
+      ],
+      "args": [
+        { "name": "per_tx_cap", "type": "u64" },
+        { "name": "daily_cap", "type": "u64" },
+        { "name": "allowlist", "type": { "vec": "pubkey" } }
+      ]
+    },
+    {
+      "name": "toggle_freeze",
+      "accounts": [
+        { "name": "owner", "writable": false, "signer": true },
+        { "name": "vault", "writable": true, "signer": false }
+      ],
+      "args": [
+        { "name": "frozen", "type": "bool" }
+      ]
+    },
+    {
+      "name": "execute_agent_spend",
+      "accounts": [
+        { "name": "agent_delegate", "writable": true, "signer": true },
+        { "name": "vault", "writable": true, "signer": false },
+        { "name": "merchant_authority", "writable": false, "signer": false },
+        { "name": "vault_usdc_ata", "writable": true, "signer": false },
+        { "name": "merchant_usdc_ata", "writable": true, "signer": false },
+        { "name": "receipt", "writable": true, "signer": false },
+        { "name": "token_program", "writable": false, "signer": false },
+        { "name": "system_program", "writable": false, "signer": false }
+      ],
+      "args": [
+        { "name": "nonce", "type": "u64" },
+        { "name": "amount", "type": "u64" },
+        { "name": "intent_hash", "type": { "array": ["u8", 32] } },
+        { "name": "prev_receipt_hash", "type": { "array": ["u8", 32] } }
+      ]
+    },
+    {
+      "name": "record_blocked_attempt",
+      "accounts": [
+        { "name": "agent_delegate", "writable": true, "signer": true },
+        { "name": "vault", "writable": true, "signer": false },
+        { "name": "attempted_merchant", "writable": false, "signer": false },
+        { "name": "receipt", "writable": true, "signer": false },
+        { "name": "system_program", "writable": false, "signer": false }
+      ],
+      "args": [
+        { "name": "nonce", "type": "u64" },
+        { "name": "amount", "type": "u64" },
+        { "name": "reason_code", "type": "u8" },
+        { "name": "intent_hash", "type": { "array": ["u8", 32] } },
+        { "name": "prev_receipt_hash", "type": { "array": ["u8", 32] } }
+      ]
+    }
+  ],
+  "accounts": [
+    { "name": "PolicyVault" },
+    { "name": "ReceiptLedger" }
+  ],
+  "errors": [
+    { "code": 6000, "name": "InvalidCap", "msg": "Per-transaction cap must be greater than zero." },
+    { "code": 6001, "name": "DailyCapBelowPerTx", "msg": "24-hour daily cap must be greater than or equal to per-tx cap." },
+    { "code": 6002, "name": "AllowlistTooLarge", "msg": "Allowlist exceeds MAX_ALLOWLIST_LEN (16)." },
+    { "code": 6003, "name": "VaultFrozen", "msg": "Vault is frozen via emergency kill switch." },
+    { "code": 6004, "name": "NonceMismatch", "msg": "Monotonic nonce replay or mismatch detected." },
+    { "code": 6005, "name": "InvalidAmount", "msg": "Spend amount must be greater than zero." },
+    { "code": 6006, "name": "MerchantNotAllowlisted", "msg": "Merchant pubkey is not on the vault allowlist." },
+    { "code": 6007, "name": "ExceedsPerTxCap", "msg": "Spend amount exceeds per-transaction USDC cap." },
+    { "code": 6008, "name": "ExceedsDailyCap", "msg": "Spend amount exceeds rolling 24-hour USDC epoch budget." },
+    { "code": 6009, "name": "InvalidReasonCode", "msg": "Blocked receipt reason_code must be non-zero." },
+    { "code": 6010, "name": "MathOverflow", "msg": "Arithmetic overflow during spend accounting." }
+  ]
+}
